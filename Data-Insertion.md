@@ -83,3 +83,27 @@ INSERT INTO ratings VALUES
 ```
 ***
 
+
+## Checking tables for inserted Values:
+
+`Select * from Movie;`
+
+
+`Select * from Genre; `
+
+
+`Select * from Director_Mapping;`
+
+
+`Select * from Role_Mapping;`
+
+
+
+`Select * from Names;`
+
+
+`Select * from Ratings;`
+
+
+
+
