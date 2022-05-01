@@ -6,7 +6,7 @@
 * Draft your table with the correct Data Type and Constraints in a paper or note file.
 * Open your MySQL Workbench and start writing the DDL and DML commands to create the database.
 
-# 1. Create Table
+# Create Table
 
 For this project we need a total of 6 tables:
 
