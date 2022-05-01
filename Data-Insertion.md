@@ -118,7 +118,7 @@ TRUNCATE Ratings;
 
 
 
-## Insert Complete data
+# Insert Complete data
 Run the command in  insert complete data:
 [IMDB File 3 Insert all data](https://github.com/datagrad/IMDB-Analysis-in-SQL/blob/main/IMDB%20File%203%20Insert%20all%20data.sql)
 
