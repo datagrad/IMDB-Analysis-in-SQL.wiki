@@ -40,10 +40,10 @@ CREATE TABLE movie (
 ### 2. Create Table Genre
 ```
 CREATE TABLE genre (
-	movie_id VARCHAR(10) primary key,
-        genre VARCHAR(20)
+	movie_id VARCHAR(10),
+        genre VARCHAR(20),
+	PRIMARY KEY (movie_id, genre)
 );
-
 ```
 
 ### 3. Create Table director_mapping
