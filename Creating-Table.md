@@ -97,3 +97,6 @@ CREATE TABLE ratings (
 );
 
 ```
+***
+
+Now, Run `show tables;` to ensure that all the six tables are created.
