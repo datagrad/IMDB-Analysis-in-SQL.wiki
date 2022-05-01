@@ -1,7 +1,7 @@
 In the previous steps, we created six tables. Now, we will insert the data into these tables.
 Here, we will be showing the syntax of 5 rows insertion into each table. (The complete data insertion syntax is available in the Repository)
 
-## 1. Inserting data into Movie Table
+# 1. Inserting data into Movie Table
 
 ```
 INSERT INTO movie VALUES
@@ -13,7 +13,7 @@ INSERT INTO movie VALUES
 ```
 ***
 
-## 2. Inserting data into Genre Table
+# 2. Inserting data into Genre Table
 
 ```
 INSERT INTO genre VALUES
@@ -27,7 +27,7 @@ INSERT INTO genre VALUES
 ***
 
 
-## 3. Inserting data into Director_Mapping Table
+# 3. Inserting data into Director_Mapping Table
 
 ```
 INSERT INTO director_mapping VALUES
@@ -41,7 +41,7 @@ INSERT INTO director_mapping VALUES
 ***
 
 
-## 4. Inserting data into Role_Mapping Table
+# 4. Inserting data into Role_Mapping Table
 
 ```
 INSERT INTO role_mapping VALUES
@@ -56,7 +56,7 @@ INSERT INTO role_mapping VALUES
 
 
 
-## 5. Inserting data into Names Table
+# 5. Inserting data into Names Table
 
 ```
 INSERT INTO names VALUES
@@ -70,7 +70,7 @@ INSERT INTO names VALUES
 ***
 
 
-## 6. Inserting data into Ratings Table
+# 6. Inserting data into Ratings Table
 
 ```
 INSERT INTO ratings VALUES
@@ -98,7 +98,6 @@ INSERT INTO ratings VALUES
 `Select * from Role_Mapping;`
 
 
-
 `Select * from Names;`
 
 
@@ -119,6 +118,6 @@ TRUNCATE Ratings;
 
 
 # Insert Complete data
-Run the command in  insert complete data:
-[IMDB File 3 Insert all data](https://github.com/datagrad/IMDB-Analysis-in-SQL/blob/main/IMDB%20File%203%20Insert%20all%20data.sql)
 
+Run the command to insert complete data:
+[IMDB File 3 Insert all data](https://github.com/datagrad/IMDB-Analysis-in-SQL/blob/main/IMDB%20File%203%20Insert%20all%20data.sql)
