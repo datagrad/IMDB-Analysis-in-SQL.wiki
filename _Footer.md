@@ -1,2 +1,4 @@
 
-![DataGrad Logo Final](https://user-images.githubusercontent.com/73750698/166186663-8304247a-edfb-4109-a491-69a8c13aee5f.png) IMDB SQL Analysis by Kamal Kumar
+![glow](https://user-images.githubusercontent.com/73750698/166187676-3e5f54b7-8e9c-466a-ac8d-aa5ce0ae6be0.png)
+
+IMDB SQL Analysis by Kamal Kumar
