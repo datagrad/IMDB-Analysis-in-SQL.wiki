@@ -810,5 +810,145 @@ Limit 2;
 ***
 ***
 
+## 21. Which are the top three production houses based on the number of votes received by their movies?
+
+```
+SELECT production_company, total_votes as vote_count
+FROM movie as m 
+INNER JOIN ratings as r 
+	ON m.id=r.movie_id
+GROUP BY production_company
+order by vote_count desc
+LIMIT 3;
 
 
+```
+
+***
+***
+
+## 22. Rank actors with movies released in India based on their average ratings. Which actor is at the top of the list?
+-- Note: The actor should have acted in at least five Indian movies. 
+
+### ALTERNTIVE 1 (Using Rank Window Function):
+```
+        SELECT
+		n.name as actor_name,
+		sum( total_votes) as total_votes, 
+		count(r.movie_id) as movie_count, 	
+		round(sum(avg_rating*total_votes)/sum(total_votes),2) as actor_avg_rating,
+                row_number() over(order by round(sum(avg_rating*total_votes)/sum(total_votes),2) desc, count(r.movie_id) desc)
+
+	FROM movie as  m
+	INNER JOIN ratings as r 
+		ON m.id=r.movie_id
+	INNER JOIN role_mapping as rm 
+		ON m.id=rm.movie_id
+	INNER JOIN names as n
+		ON rm.name_id=n.id
+
+	WHERE country LIKE 'India' AND category ='actor'
+
+	GROUP BY name
+
+        HAVING movie_count > 4
+;
+
+```
+
+
+#### ALTERNATIVE 2 (Using CTE):
+
+```
+With Top_Actors as (
+	SELECT
+			n.name as actor_name,
+			sum( total_votes) as total_votes, 
+			count(r.movie_id) as movie_count, 	
+			round(sum(avg_rating*total_votes)/sum(total_votes),2) as actor_avg_rating
+	FROM movie as  m
+	INNER JOIN ratings as r 
+		ON m.id=r.movie_id
+	INNER JOIN role_mapping as rm 
+		ON m.id=rm.movie_id
+	INNER JOIN names as n
+		ON rm.name_id=n.id
+	WHERE country LIKE 'India' AND category ='actor'
+	GROUP BY name
+    HAVING movie_count > 4
+    )
+Select *,
+    row_number() over( order by actor_avg_rating desc, movie_count desc)
+FROM Top_Actors
+;
+
+```
+
+***
+***
+
+
+## 23.Find out the top five actresses in Hindi movies released in India based on their average ratings? 
+-- Note: The actresses should have acted in at least three Indian movies. 
+
+```
+WITH hindi_actress_rank as
+	(
+	SELECT
+		n.name as actress_name,
+		sum( total_votes) as total_votes, 
+		count(r.movie_id) as movie_count, 	
+		round(sum(avg_rating*total_votes)/sum(total_votes),2) as actress_avg_rating
+	FROM movie as  m
+	INNER JOIN ratings as r 
+		ON m.id=r.movie_id
+	INNER JOIN role_mapping as rm 
+		ON m.id=rm.movie_id
+	INNER JOIN names as n
+		ON rm.name_id=n.id
+	WHERE country LIKE 'India' AND category ='actress' AND languages='hindi'
+	GROUP BY name
+	)
+SELECT * , 	
+	RANK () OVER (ORDER BY actress_avg_rating DESC,total_votes DESC) AS actress_rank
+FROM hindi_actress_rank
+WHERE movie_count>=3;
+
+
+```
+
+***
+***
+
+## 24. Select thriller movies as per avg rating and classify them in the following category: 
+
+> Rating > 8: Superhit movies
+
+> Rating between 7 and 8: Hit movies
+
+> Rating between 5 and 7: One-time-watch movies
+
+> Rating < 5: Flop movies
+
+--------------------------------------------------------------------------------------------*/
+
+```
+SELECT 
+	title,
+	CASE 
+		WHEN avg_rating>8 THEN 'Superhit Movie' 
+		WHEN avg_rating>7 THEN 'Hit Movie'
+		WHEN avg_rating >5 THEN 'One-time-watch Movie' 
+		ELSE 'Flop Movie'
+	END AS movie_category
+FROM movie as m 
+INNER JOIN  genre as g
+	ON m.id=g.movie_id
+INNER JOIN ratings as r 
+	ON m.id=r.movie_id
+WHERE genre ='thriller';
+
+```
+
+***
+***
