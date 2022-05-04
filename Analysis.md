@@ -370,10 +370,10 @@ SELECT g.genre
     where m.Title like 'Kammara Sambhavam';
 
 ```
-> # genre
-> Action
-> Comedy
-> Drama
+> genre
+>> Action
+>> Comedy
+>> Drama
 
 
 
@@ -535,3 +535,280 @@ FROM ratings;
 ```
 
 ***
+***
+
+## 11. Which are the top 10 movies based on average rating?
+
+```
+SELECT title, avg_rating, 
+	RANK() OVER (ORDER BY avg_rating DESC) AS movie_rank
+FROM movie AS m
+INNER JOIN ratings AS r
+	ON m.id=r.movie_id
+LIMIT 10;
+
+
+```
+
+***
+***
+
+
+## 12. Summarize the ratings table based on the movie counts by median ratings.
+
+```
+SELECT median_rating, count(movie_id) AS movie_count
+FROM ratings
+GROUP BY median_rating
+ORDER BY median_rating;
+
+```
+
+***
+***
+
+## 13. Which production house has produced the most number of hit movies (average rating > 8)?
+
+### Approach:
+>>  Create list of production house with count of movies where average rating > 8 and Ranked over "Movies count"
+
+>> Applied CTE to pull the production house with Rank = 1
+
+```
+WITH movie_rank as(
+	SELECT production_company, count(id) AS movie_count,
+		RANK() OVER( ORDER BY count(id) DESC) AS prod_company_rank
+	FROM movie AS m 
+	JOIN ratings AS r
+		ON r.movie_id=m.id
+	WHERE avg_rating>8 AND production_company IS NOT NULL
+	GROUP BY production_company
+) 
+SELECT production_company 
+FROM movie_rank
+where prod_company_rank = 1;
+```
+
+>>>> NOTE: applied (production_company IS NOT NULL) as there are few movies without production house name
+
+***
+***
+
+## 14. How many movies released in each genre during March 2017 in the USA had more than 1,000 votes?
+
+```
+SELECT  genre, count(m.id) AS movie_count
+FROM movie m 
+INNER JOIN ratings r 
+		ON m.id=r.movie_id
+	JOIN genre g 
+		ON m.id=g.movie_id
+WHERE 
+    (total_votes > 1000) AND 
+    (MONTH(date_published)= 3) AND 
+    (m.year=2017) AND 
+    (m.country LIKE '%USA%')
+GROUP BY genre
+ORDER BY 2 DESC;
+```
+
+***
+***
+
+## 15. Find movies of each genre that start with the word ‘The’ and which have an average rating > 8?
+
+
+```
+SELECT title, avg_rating, genre
+FROM movie AS m
+	INNER JOIN genre AS g
+		ON g.movie_id=m.id
+	INNER JOIN ratings AS r 
+		ON r.movie_id=m.id
+WHERE avg_rating>8 AND title LIKE 'the%'
+ORDER BY Genre;
+```
+
+***
+***
+
+## 16. Of the movies released between 1 April 2018 and 1 April 2019, how many were given a median rating of 8?
+
+```
+SELECT count(id) as movie_count_with_median_rating_of_8
+FROM movie as m
+	INNER JOIN ratings as r
+	ON r.movie_id=m.id
+WHERE (median_rating=8) AND (date_published BETWEEN '2018-04-01' AND '2019-04-01');
+```
+
+***
+***
+
+## 17. Do German movies get more votes than Italian movies? 
+
+```
+SELECT country, sum(total_votes) AS votes_count
+FROM movie as m 
+	INNER JOIN ratings as r
+		ON r.movie_id=m.id
+WHERE country = 'germany' OR country = 'italy'
+GROUP BY country;
+```
+***
+***
+
+
+## Q18. Which columns in the names table have null values?
+
+```
+SELECT 
+	sum(CASE WHEN name IS NULL THEN 1 ELSE 0 END) as name_nulls,
+	sum(CASE WHEN height IS NULL THEN 1 ELSE 0 END) as height_nulls,
+	sum(CASE WHEN date_of_birth IS NULL THEN 1 ELSE 0 END) as date_of_birth_nulls,
+    sum(CASE WHEN known_for_movies IS NULL THEN 1 ELSE 0 END) as known_for_movies_nulls
+FROM names;
+
+```
+
+***
+***
+
+## 19. Who are the top three directors in the top three genres whose movies have an average rating > 8?
+
+### Approach:
+
+#### Step 1:
+
+Pull the Top three Genre by Movie count where avg_rating > 8
+
+```
+	SELECT genre, count(g.movie_id) as movie_counts
+	FROM genre as g
+		INNER JOIN ratings as r 
+			ON r.movie_id=g.movie_id
+	WHERE avg_rating>8
+	GROUP BY genre
+	ORDER BY count(g.movie_id) DESC
+	LIMIT 3;
+```
+
+#### Step 2:
+
+Pull the Directors with Movie count where avg_rating > 8
+
+```
+	SELECT n.name as director_name, 
+		count(g.movie_id) as movie_count
+	FROM names n
+	INNER JOIN director_mapping as d
+		ON n.id=d.name_id
+	INNER JOIN genre as g
+		ON d.movie_id=g.movie_id
+	INNER JOIN ratings as r
+		ON r.movie_id=g.movie_id
+		
+	-- top_3_genres
+	WHERE 
+	-- g.genre IN (top_3_genres.genre) AND 
+	avg_rating> 8           
+	GROUP BY director_name
+	ORDER BY movie_count DESC;
+
+```
+
+
+#### Step 3:
+
+Keeping "top_3_genres" as CTE, restrict the 2nd code to avg_rating > 8 and directors of top_3_genre
+
+```
+WITH top_3_genres aS 
+	(
+		SELECT genre, count(g.movie_id) as movie_counts
+		FROM genre as g
+			INNER JOIN ratings as r 
+				ON r.movie_id=g.movie_id
+		WHERE avg_rating > 8
+		GROUP BY genre
+		ORDER BY count(g.movie_id) DESC
+		LIMIT 3
+	)    
+SELECT n.name as director_name, count(g.movie_id) as movie_count
+FROM names n
+	INNER JOIN director_mapping as d
+		ON n.id=d.name_id
+	INNER JOIN genre as g
+		ON d.movie_id=g.movie_id
+	INNER JOIN ratings as r
+		ON r.movie_id=g.movie_id, top_3_genres
+WHERE 
+	g.genre IN (top_3_genres.genre)
+	AND avg_rating> 8           
+GROUP BY director_name
+ORDER BY movie_count DESC
+limit 3;
+```
+
+***
+***
+***
+
+## Trying Row_Number() function:
+
+```
+Select * from names;
+
+select
+		G.Genre,
+		N.NAME as director,
+		count(distinct G.Movie_ID) as "Movie Count",
+		row_number() over (partition by G.Genre order by count(distinct G.Movie_ID) desc) as "Row Number"
+
+FROM
+	Genre as G
+	Inner Join Movie as M
+	on 	G.movie_id = M.ID
+
+	inner Join director_mapping as D
+    ON D.Movie_ID = M.ID
+    
+    Inner Join Names as N
+    ON N.ID = D.Name_ID
+    
+    Inner Join Ratings as R
+    ON R.Movie_ID = M.ID
+    
+    where avg_rating > 8
+    
+    group by n.name, genre
+    order by count(distinct G.Movie_ID) desc
+    ;
+    
+```
+
+***
+***
+
+## 20. Who are the top two actors whose movies have a median rating >= 8?
+
+
+```
+SELECT n.name as actor_name, count(r.movie_id) as movie_count
+FROM role_mapping as rm
+INNER JOIN names as n
+	ON rm.name_id=n.id
+INNER JOIN ratings as r
+	ON rm.movie_id=r.movie_id
+WHERE r.median_rating>=8 AND rm.category LIKE 'actor'
+GROUP BY name
+ORDER BY movie_count DESC
+Limit 2;
+```
+
+
+***
+***
+
+
+
