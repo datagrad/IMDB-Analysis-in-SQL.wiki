@@ -70,7 +70,6 @@ WHERE TABLE_SCHEMA = 'imdb';
 
 ***
 ***
-***
 
 ## 2. Which columns in the movie table have null values?
 
@@ -127,7 +126,6 @@ SELECT
 
 ***
 ***
-***
 
 ## 3.1. Find the total number of movies released each year?
 
@@ -161,7 +159,6 @@ ORDER BY Month;
 
 
 
-***
 ***
 ***
 
@@ -219,7 +216,6 @@ WHERE (country like "%USA%" OR country like "%INDIA%") AND (YEAR = 2019)
 
 ***
 ***
-***
 
 
 ## 5. Find the unique list of the genres present in the data set?
@@ -232,7 +228,6 @@ FROM genre
 GROUP BY genre;
 ```
 
-***
 ***
 ***
 
@@ -384,7 +379,6 @@ SELECT g.genre
 
 ***
 ***
-***
 
 
 ## 7.1. How many movies belong to only one genre?
@@ -473,7 +467,6 @@ With three_genre_movies as
 
 ***
 ***
-***
 
 ## 8.1. What is the average duration of movies in each genre?
 
@@ -506,7 +499,7 @@ Order by Average_Duration desc
 
 ***
 ***
-***
+
 
 ## 9. What is the rank of the ‘thriller’ genre of movies among all the genres in terms of the number of movies produced?
 
@@ -522,7 +515,6 @@ GROUP BY genre;
 
 ```
 
-***
 ***
 ***
 
